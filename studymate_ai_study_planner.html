@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI — Study Planner</title>
+  <style>
+    :root {
+      --bg: #f5f6fc; --panel: #fff; --text: #20233a; --muted: #777d96;
+      --primary: #6758e8; --primary2: #8b5cf6; --border: #e9eaf3;
+      --green: #19a875; --orange: #f39b45; --shadow: 0 10px 30px rgba(35,35,80,.06);
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+    button, input, select { font:inherit; }
+    button { cursor:pointer; }
+    .app { display:grid; grid-template-columns:245px 1fr; min-height:100vh; }
+    aside { background:#fff; border-right:1px solid var(--border); padding:25px 17px; display:flex; flex-direction:column; gap:25px; }
+    .brand { display:flex; align-items:center; gap:11px; padding:0 9px; font-size:19px; font-weight:800; }
+    .logo { width:38px; height:38px; display:grid; place-items:center; color:white; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--primary2)); font-size:20px; }
+    .nav-label { padding:0 11px; color:#a0a3b5; font-size:10px; font-weight:800; letter-spacing:1.4px; }
+    nav { display:grid; gap:6px; }
+    .nav-btn { border:0; background:transparent; color:#737991; text-align:left; padding:12px 13px; border-radius:11px; display:flex; gap:12px; align-items:center; font-weight:600; }
+    .nav-btn.active,.nav-btn:hover { background:#f0efff; color:var(--primary); }
+    .side-note { margin-top:auto; padding:16px; border-radius:15px; background:linear-gradient(145deg,#f0efff,#f9f5ff); color:#555078; font-size:12px; line-height:1.5; }
+    main { min-width:0; padding:28px 34px 45px; max-width:1600px; width:100%; margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:27px; }
+    h1 { font-size:25px; margin:0 0 5px; letter-spacing:-.6px; }
+    .sub { color:var(--muted); font-size:13px; }
+    .user { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; }
+    .avatar { width:38px; height:38px; border-radius:50%; background:#e9e6ff; color:var(--primary); display:grid; place-items:center; font-weight:800; }
+    .page { display:none; } .page.active { display:block; }
+    .hero { background:linear-gradient(110deg,#6254e7,#8864ec); border-radius:20px; padding:26px 28px; color:white; display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; box-shadow:0 14px 30px rgba(103,88,232,.2); }
+    .hero h2 { margin:0 0 7px; font-size:21px; } .hero p { margin:0; color:#e7e3ff; font-size:13px; }
+    .hero .hero-icon { font-size:56px; opacity:.9; }
+    .btn { border:0; padding:10px 15px; border-radius:10px; background:var(--primary); color:#fff; font-weight:700; font-size:12px; }
+    .btn:hover { filter:brightness(1.06); transform:translateY(-1px); }
+    .btn.light { background:#fff; color:var(--primary); }
+    .btn.soft { background:#f0efff; color:var(--primary); }
+    .btn.danger { background:#fff0f0; color:#d34d59; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin-bottom:20px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow); }
+    .stat-top { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+    .stat-icon { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:#f0efff; color:var(--primary); font-size:17px; }
+    .stat-value { font-size:25px; font-weight:800; margin:12px 0 4px; }
+    .stat-foot { color:var(--muted); font-size:11px; }
+    .grid-two { display:grid; grid-template-columns:1.35fr 1fr; gap:17px; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    h3 { margin:0; font-size:15px; } .muted { color:var(--muted); font-size:12px; }
+    .task-list { display:grid; gap:11px; }
+    .task { display:flex; align-items:center; gap:11px; padding:11px; background:#fafaff; border:1px solid #f0f0f7; border-radius:12px; }
+    .task input { accent-color:var(--primary); width:16px; height:16px; }
+    .task-main { flex:1; min-width:0; } .task-title { font-size:12px; font-weight:700; } .task-meta { font-size:10px; color:var(--muted); margin-top:4px; }
+    .pill { border-radius:30px; padding:5px 8px; font-size:10px; font-weight:700; background:#f0efff; color:var(--primary); white-space:nowrap; }
+    .pill.green { background:#e7f8f0; color:#15956a; } .pill.orange { background:#fff3e5; color:#c47b26; }
+    .progress-row { margin:15px 0; } .progress-info { display:flex; justify-content:space-between; font-size:11px; margin-bottom:7px; }
+    .bar { height:8px; background:#efeff6; border-radius:10px; overflow:hidden; } .bar span { display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,var(--primary),#a58cf8); }
+    .week { display:grid; grid-template-columns:repeat(7,1fr); gap:7px; align-items:end; height:135px; padding-top:10px; }
+    .day { display:flex; flex-direction:column; align-items:center; gap:7px; height:100%; justify-content:end; }
+    .day-bar { width:70%; max-width:25px; min-height:5px; background:#dcd8ff; border-radius:7px 7px 3px 3px; }
+    .day:nth-child(2n) .day-bar { background:#8c7df0; } .day small { color:var(--muted); font-size:10px; }
+    .section-title { margin:5px 0 17px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .section-title h2 { font-size:21px; margin:0; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:13px; }
+    label { display:grid; gap:7px; font-size:12px; font-weight:700; color:#555b75; }
+    input,select { width:100%; border:1px solid var(--border); background:#fff; color:var(--text); border-radius:10px; padding:11px 12px; outline:none; }
+    input:focus,select:focus { border-color:#aaa0ff; box-shadow:0 0 0 3px #f0efff; }
+    .form-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
+    .subject-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .subject-card h3 { margin:8px 0 5px; }
+    .subject-top { display:flex; justify-content:space-between; align-items:center; }
+    .subject-emoji { font-size:24px; }
+    .schedule-day { margin-bottom:18px; }
+    .schedule-item { display:flex; gap:13px; align-items:center; padding:13px 0; border-bottom:1px solid var(--border); }
+    .time { min-width:90px; color:var(--primary); font-size:11px; font-weight:800; }
+    .schedule-detail { flex:1; } .schedule-detail strong { font-size:12px; display:block; } .schedule-detail span { color:var(--muted); font-size:11px; }
+    .timer-wrap { text-align:center; padding:25px 10px; }
+    .timer { font-size:62px; letter-spacing:-2px; font-weight:800; margin:20px 0; color:var(--primary); }
+    .timer-mode { color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+    .timer-controls { display:flex; justify-content:center; gap:9px; }
+    .empty { text-align:center; color:var(--muted); padding:25px; font-size:12px; }
+    .toast { position:fixed; bottom:22px; right:22px; background:#24243b; color:white; padding:12px 17px; border-radius:10px; font-size:12px; opacity:0; transform:translateY(10px); transition:.25s; pointer-events:none; z-index:10; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .small-input { max-width:220px; }
+    @media(max-width:1000px) { .stats{grid-template-columns:repeat(2,1fr)} .subject-grid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:720px) {
+      .app{grid-template-columns:1fr} aside{padding:13px; border-right:0; border-bottom:1px solid var(--border); gap:12px}
+      .brand{padding:0 5px} .nav-label,.side-note{display:none} nav{display:flex; overflow:auto; gap:5px} .nav-btn{white-space:nowrap;padding:9px 11px;font-size:11px}
+      main{padding:20px 15px 35px} header{margin-bottom:18px} .grid-two{grid-template-columns:1fr} .hero{padding:20px} .hero-icon{display:none}
+      .subject-grid{grid-template-columns:1fr} .form-grid{grid-template-columns:1fr} .stats{gap:10px} .card{padding:15px}
+    }
+    @media(max-width:390px) { .stats{grid-template-columns:1fr 1fr} .stat-value{font-size:21px} .user span{display:none} }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">✦</div> StudyMate <span style="color:var(--primary)">AI</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav-btn" data-page="generator">✧ AI Planner</button>
+      <button class="nav-btn" data-page="schedule">▤ Schedule</button>
+      <button class="nav-btn" data-page="subjects">▣ Subjects</button>
+      <button class="nav-btn" data-page="tasks">☑ Tasks</button>
+      <button class="nav-btn" data-page="timer">◷ Focus Timer</button>
+    </nav>
+    <div class="side-note"><strong>✦ Study tip</strong><br>Small, consistent study sessions are often easier to maintain than last-minute cramming. Take breaks and review regularly.</div>
+  </aside>
+
+  <main>
+    <header>
+      <div><h1 id="pageHeading">Dashboard</h1><div class="sub" id="todayLabel">Your learning journey, one step at a time.</div></div>
+      <div class="user"><div class="avatar" id="avatar">S</div><span id="userDisplay">Student</span></div>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <div class="hero">
+        <div><h2>Make today count ✨</h2><p>Your personal study space is ready. Plan smart, stay consistent, and reach your goals.</p><br><button class="btn light" onclick="showPage('generator')">Generate study plan →</button></div>
+        <div class="hero-icon">📚</div>
+      </div>
+      <div class="stats">
+        <div class="card"><div class="stat-top">Total subjects <span class="stat-icon">▣</span></div><div class="stat-value" id="statSubjects">0</div><div class="stat-foot">Subjects you're learning</div></div>
+        <div class="card"><div class="stat-top">Pending tasks <span class="stat-icon">☑</span></div><div class="stat-value" id="statPending">0</div><div class="stat-foot">Tasks to complete</div></div>
+        <div class="card"><div class="stat-top">Completed tasks <span class="stat-icon">✓</span></div><div class="stat-value" id="statDone">0</div><div class="stat-foot">Great progress so far</div></div>
+        <div class="card"><div class="stat-top">Study progress <span class="stat-icon">↗</span></div><div class="stat-value" id="statProgress">0%</div><div class="stat-foot">Based on task completion</div></div>
+      </div>
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-head"><h3>Today's study tasks</h3><button class="btn soft" onclick="showPage('tasks')">View all</button></div>
+          <div class="task-list" id="todayTasks"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Subject progress</h3><span class="muted">Overview</span></div>
+          <div id="dashboardSubjects"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Weekly focus</h3><span class="muted">Illustrative activity</span></div>
+          <div class="week" id="weekChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Upcoming exam</h3><span class="muted">Countdown</span></div>
+          <div id="examSummary" class="empty">No exam added yet. Add an exam date in the AI Planner.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="generator">
+      <div class="section-title"><div><h2>AI Study Plan Generator</h2><div class="sub">Tell us your goals and create a balanced study routine.</div></div></div>
+      <div class="card">
+        <form id="planForm">
+          <div class="form-grid">
+            <label>Your name<input id="studentName" placeholder="e.g. Alex" /></label>
+            <label>Course / Class<input id="course" placeholder="e.g. BCA, Class 12" /></label>
+            <label>Subjects (comma separated)<input id="planSubjects" placeholder="Mathematics, Physics, English" required /></label>
+            <label>Exam date<input id="examDate" type="date" /></label>
+            <label>Study hours per day<select id="hours"><option value="2">2 hours</option><option value="3" selected>3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="8">8 hours</option></select></label>
+            <label>Preferred study time<select id="studyTime"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option></select></label>
+            <label>Preparation level<select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
+            <label>Daily break preference<select id="breaks"><option value="5">5-minute breaks</option><option value="10" selected>10-minute breaks</option><option value="15">15-minute breaks</option></select></label>
+          </div>
+          <div class="form-actions"><button class="btn" type="submit">✦ Generate my study plan</button><button class="btn soft" type="reset">Clear form</button></div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:17px">
+        <div class="card-head"><h3>Your generated plan</h3><button class="btn soft" id="savePlanBtn" onclick="savePlan()" style="display:none">Save plan</button></div>
+        <div id="generatedPlan" class="empty">Complete the form and generate a plan to see your suggested timetable here.</div>
+      </div>
+    </section>
+
+    <section class="page" id="schedule">
+      <div class="section-title"><div><h2>My Study Schedule</h2><div class="sub">Your latest generated study timetable.</div></div><button class="btn" onclick="showPage('generator')">＋ New plan</button></div>
+      <div class="card" id="scheduleContent"><div class="empty">No saved schedule yet. Generate and save a study plan first.</div></div>
+    </section>
+
+    <section class="page" id="subjects">
+      <div class="section-title"><div><h2>My Subjects</h2><div class="sub">Organize subjects and track your learning.</div></div></div>
+      <div class="card" style="margin-bottom:17px">
+        <form id="subjectForm" class="form-grid">
+          <label>Subject name<input id="subjectName" placeholder="e.g. Mathematics" required /></label>
+          <label>Difficulty<select id="subjectDifficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+          <div class="form-actions" style="grid-column:1/-1;margin-top:0"><button class="btn" type="submit">＋ Add subject</button></div>
+        </form>
+      </div>
+      <div class="subject-grid" id="subjectGrid"></div>
+    </section>
+
+    <section class="page" id="tasks">
+      <div class="section-title"><div><h2>Study Tasks</h2><div class="sub">Turn your study goals into manageable steps.</div></div></div>
+      <div class="card" style="margin-bottom:17px">
+        <form id="taskForm" class="form-grid">
+          <label>Task name<input id="taskName" placeholder="e.g. Revise algebra chapter" required /></label>
+          <label>Subject<select id="taskSubject"><option value="">General study</option></select></label>
+          <label>Due date<input id="taskDate" type="date" /></label>
+          <label>Priority<select id="taskPriority"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+          <div class="form-actions" style="grid-column:1/-1;margin-top:0"><button class="btn" type="submit">＋ Add task</button></div>
+        </form>
+      </div>
+      <div class="card"><div class="card-head"><h3>All tasks</h3><span class="muted" id="taskCount"></span></div><div class="task-list" id="allTasks"></div></div>
+    </section>
+
+    <section class="page" id="timer">
+      <div class="section-title"><div><h2>Focus Timer</h2><div class="sub">Try a focused session followed by a short break.</div></div></div>
+      <div class="card timer-wrap">
+        <div class="timer-mode" id="timerMode">Focus session</div>
+        <div class="timer" id="timerDisplay">25:00</div>
+        <div class="muted">Stay focused. You can do this!</div>
+        <div class="timer-controls" style="margin-top:22px"><button class="btn" id="timerStart" onclick="toggleTimer()">Start</button><button class="btn soft" onclick="resetTimer()">Reset</button><button class="btn soft" onclick="setTimerMode('break')">Short break</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const today = new Date().toISOString().slice(0,10);
+  const defaultData = { name:"Student", subjects:[], tasks:[], plan:[], examDate:"", planSaved:false };
+  let data = loadData();
+  let timerSeconds = 25*60, timerInterval = null, timerMode = "focus", generated = [];
+
+  function loadData(){ try { return {...defaultData, ...JSON.parse(localStorage.getItem("studymate-data") || "{}")}; } catch(e){ return {...defaultData}; } }
+  function persist(){ localStorage.setItem("studymate-data", JSON.stringify(data)); renderAll(); }
+  function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2300); }
+  function showPage(page){
+    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
+    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+    const names={dashboard:"Dashboard",generator:"AI Study Planner",schedule:"My Schedule",subjects:"My Subjects",tasks:"Study Tasks",timer:"Focus Timer"};
+    $("pageHeading").textContent=names[page]||"StudyMate AI";
+  }
+  document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+  $("todayLabel").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+" · Your learning journey, one step at a time.";
+  $("studentName").value=data.name==="Student"?"":data.name;
+
+  function renderAll(){
+    $("userDisplay").textContent=data.name||"Student"; $("avatar").textContent=(data.name||"S").trim().charAt(0).toUpperCase();
+    const done=data.tasks.filter(t=>t.done).length, total=data.tasks.length;
+    $("statSubjects").textContent=data.subjects.length; $("statPending").textContent=total-done; $("statDone").textContent=done;
+    $("statProgress").textContent=(total?Math.round(done/total*100):0)+"%";
+    const todayTasks=data.tasks.filter(t=>!t.date||t.date===today).slice(0,5);
+    $("todayTasks").innerHTML=todayTasks.length?todayTasks.map(taskHTML).join(""):'<div class="empty">No tasks for today. Add one to get started.</div>';
+    $("dashboardSubjects").innerHTML=data.subjects.length?data.subjects.slice(0,5).map(s=>`<div class="progress-row"><div class="progress-info"><strong>${escapeHTML(s.name)}</strong><span>${s.progress||0}%</span></div><div class="bar"><span style="width:${s.progress||0}%"></span></div></div>`).join(""):'<div class="empty">Add your first subject to see progress.</div>';
+    $("subjectGrid").innerHTML=data.subjects.length?data.subjects.map((s,i)=>`<div class="card"><div class="subject-top"><span class="subject-emoji">${["📘","📐","🧪","🌍","💻","📝"][i%6]}</span><span class="pill ${s.difficulty==="Hard"?"orange":""}">${escapeHTML(s.difficulty)}</span></div><h3>${escapeHTML(s.name)}</h3><div class="progress-info"><span class="muted">Progress</span><strong>${s.progress||0}%</strong></div><div class="bar"><span style="width:${s.progress||0}%"></span></div><div class="form-actions"><button class="btn soft" onclick="changeProgress(${i})">Update progress</button><button class="btn danger" onclick="deleteSubject(${i})">Delete</button></div></div>`).join(""):'<div class="card empty">No subjects yet. Add one above.</div>';
+    $("taskSubject").innerHTML='<option value="">General study</option>'+data.subjects.map(s=>`<option>${escapeHTML(s.name)}</option>`).join("");
+    $("allTasks").innerHTML=data.tasks.length?data.tasks.map((t,i)=>taskHTML(t,i)).join(""):'<div class="empty">No tasks yet. Add your first study task above.</div>';
+    $("taskCount").textContent=data.tasks.length+" total";
+    $("weekChart").innerHTML=["M","T","W","T","F","S","S"].map((d,i)=>`<div class="day"><div class="day-bar" style="height:${[35,65,48,90,55,76,42][i]}%"></div><small>${d}</small></div>`).join("");
+    $("examSummary").innerHTML=data.examDate?examHTML():'No exam added yet. Add an exam date in the AI Planner.';
+    $("scheduleContent").innerHTML=data.plan.length?renderPlan(data.plan):'<div class="empty">No saved schedule yet. Generate and save a study plan first.</div>';
+  }
+  function taskHTML(t,i){
+    const idx=i===undefined?data.tasks.indexOf(t):i;
+    return `<div class="task"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${idx})" aria-label="Mark task complete"><div class="task-main"><div class="task-title" style="${t.done?"text-decoration:line-through;color:#999":""}">${escapeHTML(t.name)}</div><div class="task-meta">${escapeHTML(t.subject||"General")} · ${t.date||"No due date"}</div></div><span class="pill ${t.priority==="High"?"orange":t.done?"green":""}">${t.done?"Done":escapeHTML(t.priority)}</span><button class="btn danger" onclick="deleteTask(${idx})">×</button></div>`;
+  }
+  function toggleTask(i){ if(data.tasks[i]){data.tasks[i].done=!data.tasks[i].done;persist();} }
+  function deleteTask(i){ data.tasks.splice(i,1);persist();toast("Task deleted"); }
+  function deleteSubject(i){ if(confirm("Delete this subject?")){data.subjects.splice(i,1);persist();} }
+  function changeProgress(i){ const n=prompt("Enter progress from 0 to 100:",data.subjects[i].progress||0); if(n!==null&&n.trim()!==""&&!isNaN(n)){data.subjects[i].progress=Math.max(0,Math.min(100,Number(n)));persist();} }
+  function examHTML(){
+    const diff=Math.ceil((new Date(data.examDate+"T00:00:00")-new Date(today+"T00:00:00"))/86400000);
+    return `<div style="font-size:29px;font-weight:800;color:var(--primary);margin:10px 0">${diff>=0?diff+" days":"Date passed"}</div><strong>Next exam</strong><div class="muted" style="margin-top:5px">${data.examDate}</div>`;
+  }
+  $("subjectForm").addEventListener("submit",e=>{
+    e.preventDefault(); const name=$("subjectName").value.trim(); if(!name)return;
+    if(data.subjects.some(s=>s.name.toLowerCase()===name.toLowerCase())){toast("Subject already exists");return;}
+    data.subjects.push({name,difficulty:$("subjectDifficulty").value,progress:0}); $("subjectForm").reset();persist();toast("Subject added");
+  });
+  $("taskForm").addEventListener("submit",e=>{
+    e.preventDefault(); data.tasks.push({name:$("taskName").value.trim(),subject:$("taskSubject").value,date:$("taskDate").value,priority:$("taskPriority").value,done:false});
+    $("taskForm").reset();persist();toast("Study task added");
+  });
+
+  // Local demo planner: distributes subjects across available study sessions.
+  // Connect a secure AI API endpoint to replace this with generated AI output.
+  $("planForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const subjects=$("planSubjects").value.split(",").map(s=>s.trim()).filter(Boolean);
+    if(!subjects.length){toast("Please enter at least one subject");return;}
+    const hours=Number($("hours").value), breakMins=Number($("breaks").value), startMap={Morning:8,Afternoon:13,Evening:17,Night:20};
+    let hour=startMap[$("studyTime").value], minute=0;
+    const duration=Math.max(25,Math.floor((hours*60)/subjects.length));
+    generated=subjects.map((subject,i)=>{
+      const start=`${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`;
+      let total=minute+duration; hour+=Math.floor(total/60); minute=total%60;
+      const end=`${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`;
+      total=minute+breakMins; hour+=Math.floor(total/60); minute=total%60;
+      return {subject,start,end,duration,goal:"Review key concepts and practice questions"};
+    });
+    data.name=$("studentName").value.trim()||"Student"; data.examDate=$("examDate").value;
+    $("generatedPlan").innerHTML=renderPlan(generated)+`<p class="muted" style="margin-top:15px">Plan based on ${hours} available study hours per day · ${escapeHTML($("level").value)} level · ${escapeHTML($("course").value||"Student")}</p>`;
+    $("savePlanBtn").style.display="inline-block"; toast("Your study plan is ready");
+    persist();
+  });
+  function renderPlan(plan){
+    return `<div class="schedule-day"><div class="muted" style="font-weight:800;margin-bottom:8px">DAILY STUDY ROUTINE</div>${plan.map(p=>`<div class="schedule-item"><div class="time">${p.start} – ${p.end}</div><div class="schedule-detail"><strong>${escapeHTML(p.subject)}</strong><span>${escapeHTML(p.goal)} · ${p.duration} minutes</span></div><span class="pill">Study</span></div>`).join("")}</div><div class="muted" style="margin-top:12px">Tip: Take a short break between sessions and adjust the plan to your energy level.</div>`;
+  }
+  function savePlan(){data.plan=generated.slice();persist();toast("Study plan saved");}
+  $("planForm").addEventListener("reset",()=>{generated=[];$("generatedPlan").innerHTML='<div class="empty">Complete the form and generate a plan to see your suggested timetable here.</div>';$("savePlanBtn").style.display="none";});
+
+  function setTimerMode(mode){timerMode=mode;clearInterval(timerInterval);timerInterval=null;timerSeconds=(mode==="break"?5:25)*60;$("timerMode").textContent=mode==="break"?"Short break":"Focus session";$("timerStart").textContent="Start";updateTimer();}
+  function updateTimer(){$("timerDisplay").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0");}
+  function toggleTimer(){
+    if(timerInterval){clearInterval(timerInterval);timerInterval=null;$("timerStart").textContent="Resume";return;}
+    $("timerStart").textContent="Pause";
+    timerInterval=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerInterval=null;$("timerStart").textContent="Start";toast(timerMode==="focus"?"Focus session complete! Take a break.":"Break finished. Ready to focus?");}},1000);
+  }
+  function resetTimer(){clearInterval(timerInterval);timerInterval=null;timerSeconds=(timerMode==="break"?5:25)*60;$("timerStart").textContent="Start";updateTimer();}
+  renderAll(); updateTimer();
+</script>
+</body>
+</html>
